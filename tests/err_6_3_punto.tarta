@@ -1,0 +1,3 @@
+func main() {
+    num x = .5; // errore lessicale: '.' non inizia nessun token
+}

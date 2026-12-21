@@ -1,0 +1,3 @@
+func main() {
+    move forward 10cm; // errore sintattico: NUM(10) seguito da ID(cm)
+}

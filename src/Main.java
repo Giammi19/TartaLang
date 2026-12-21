@@ -1,0 +1,59 @@
+import java.io.IOException;
+import org.antlr.v4.runtime.*;
+
+public class Main {
+    public static void main(String[] args) {
+        if (args.length < 1) {
+            System.err.println("uso: java -cp \"out:antlr-4-complete.jar\" Main <file.tarta>");
+            System.exit(1);
+        }
+
+        String inputFile = args[0];
+        int[] errors = {0};
+
+        CharStream c = null;
+        try {
+            c = CharStreams.fromFileName(inputFile);
+        } catch (IOException e) {
+            System.err.println("impossibile leggere il file " + inputFile + ": " + e.getMessage());
+            System.exit(1);
+        }
+
+        TartaLangLexer lexer = new TartaLangLexer(c);
+        lexer.removeErrorListeners();
+
+        CommonTokenStream tokens = new CommonTokenStream(lexer);
+        tokens.fill();
+
+        for (Token t : tokens.getTokens()) {
+            if (t.getType() == TartaLangLexer.UNTERM_STRING) {
+                System.err.println(inputFile + ":" + t.getLine() + ":" + (t.getCharPositionInLine() + 1)
+                        + ": errore lessicale: stringa non chiusa");
+                errors[0]++;
+            } else if (t.getType() == TartaLangLexer.ERROR_CHAR) {
+                System.err.println(inputFile + ":" + t.getLine() + ":" + (t.getCharPositionInLine() + 1)
+                        + ": errore lessicale: carattere non riconosciuto '" + t.getText() + "'");
+                errors[0]++;
+            }
+        }
+
+        TartaLangParser parser = new TartaLangParser(tokens);
+        parser.removeErrorListeners();
+        parser.addErrorListener(new BaseErrorListener() {
+            @Override
+            public void syntaxError(Recognizer<?, ?> recognizer, Object offendingSymbol,
+                                    int line, int charPositionInLine,
+                                    String msg, RecognitionException e) {
+                System.err.println(inputFile + ":" + line + ":" + (charPositionInLine + 1)
+                        + ": errore: " + msg);
+                errors[0]++;
+            }
+        });
+
+        parser.program();
+
+        if (errors[0] > 0) {
+            System.exit(1);
+        }
+    }
+}

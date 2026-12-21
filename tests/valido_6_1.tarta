@@ -1,0 +1,21 @@
+func poligono(num lati, length lato) {
+    angle giro = 1turn;
+    repeat lati {
+        move forward lato;
+        turn right giro / lati;
+    }
+}
+func doppio(length l): length {
+    return l * 2;
+}
+func main() {
+    color "blue";
+    pensize 2px;
+    rootsize 10px;
+    length lato = 1rem + 2ch; // 10px + 4px = 14px
+    num i = 3;
+    while (i <= 8) {
+        poligono(i, doppio(lato) * i);
+        i = i + 1;
+    }
+}
