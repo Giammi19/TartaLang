@@ -1,5 +1,6 @@
 grammar TartaLang;
 
+//REGOLE PARSER
 program : function+ EOF ;
 function : 'func' ID '(' params? ')' (':' type)? body ;
 type : 'num' | 'length' | 'angle' ;
@@ -33,6 +34,7 @@ term : unary (('*' | '/') unary)* ;
 unary : '-' unary | primary ;
 primary : NUM | ID | ID '(' args? ')' | '(' expr ')' ;
 
+//REGOLE LEXER
 FUNC : 'func';
 KW_NUM : 'num';
 LENGTH : 'length';
@@ -60,5 +62,6 @@ STRING : '"'~["\r\n]* '"' ;
 LINE_COMMENT : '//' ~[\r\n]* -> skip ;
 WS : [ \t\r\n]+ -> skip;
 
-UNTERM_STRING : '"'~["\r\n]* -> channel(HIDDEN);
-ERROR_CHAR: . ->channel (HIDDEN);
+//TOKEN PER ERRORI
+UNTERM_STRING : '"'~["\r\n]* -> channel(HIDDEN); //Stringa senza " finali
+ERROR_CHAR: . ->channel (HIDDEN); //Carattere singolo
