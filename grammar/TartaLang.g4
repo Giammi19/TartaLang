@@ -8,31 +8,43 @@ params : type ID (',' type ID)* ;
 body : '{' (varDecl | stmt)* '}' ;
 block : '{' stmt* '}' ;
 varDecl : type ID '=' expr ';' ;
-stmt : ID '=' expr ';'
-| ID '(' args? ')' ';'
-| 'if' '(' cond ')' block ('else' block)?
-| 'while' '(' cond ')' block
-| 'repeat' expr block
-| 'move' ('forward' | 'back') expr ';'
-| 'turn' ('right' | 'left') expr ';'
-| 'color' STRING ';'
-| ('penup' | 'pendown') ';'
-| 'pensize' expr ';'
-| 'rootsize' expr ';'
-| 'return' expr? ';'
-;
+
+stmt    : ID '=' expr ';'                              # AssignStmt
+        | ID '(' args? ')' ';'                         # CallStmt
+        | 'if' '(' cond ')' block ('else' block)?      # IfStmt
+        | 'while' '(' cond ')' block                   # WhileStmt
+        | 'repeat' expr block                          # RepeatStmt
+        | 'move' ('forward' | 'back') expr ';'         # MoveStmt
+        | 'turn' ('right' | 'left') expr ';'           # TurnStmt
+        | 'color' STRING ';'                           # ColorStmt
+        | ('penup' | 'pendown') ';'                    # PenStmt
+        | 'pensize' expr ';'                           # PenSizeStmt
+        | 'rootsize' expr ';'                          # RootSizeStmt
+        | 'return' expr? ';'                           # ReturnStmt
+        ;
+
 args : expr (',' expr)* ;
 cond : andCond ('||' andCond)* ;
 andCond : notCond ('&&' notCond)* ;
-notCond : '!' notCond
-| '(' cond ')'
-| expr relop expr
-;
+
+notCond : '!' notCond                                  # NotExpr
+        | '(' cond ')'                                 # ParenCond
+        | expr relop expr                              # RelCond
+        ;
+
 relop : '==' | '!=' | '<' | '<=' | '>' | '>=' ;
 expr : term (('+' | '-') term)* ;
 term : unary (('*' | '/') unary)* ;
-unary : '-' unary | primary ;
-primary : NUM | ID | ID '(' args? ')' | '(' expr ')' ;
+
+unary   : '-' unary                                    # NegExpr
+        | primary                                      # UnaryPrimary
+        ;
+
+primary : NUM                                          # NumExpr
+        | ID                                           # IdExpr
+        | ID '(' args? ')'                             # FunCallExpr
+        | '(' expr ')'                                 # ParenExpr
+        ;
 
 //REGOLE LEXER
 FUNC : 'func';

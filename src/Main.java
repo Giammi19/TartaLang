@@ -50,10 +50,14 @@ public class Main {
             }
         });
 
-        parser.program();
+        TartaLangParser.ProgramContext tree = parser.program();
 
         if (errors[0] > 0) {
             System.exit(1);
         }
+
+        ASTBuilder builder = new ASTBuilder();
+        ast.ProgramNode astRoot = (ast.ProgramNode) builder.visit(tree);
+        System.out.println("AST costruito con successo: " + astRoot.getFunctions().size() + " funzione/i.");
     }
 }
