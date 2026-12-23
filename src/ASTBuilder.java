@@ -4,18 +4,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 
-public class ASTBuilder extends TartaLangBaseVisitor<ASTNode> {
+public class ASTBuilder extends TartaLangBaseVisitor<ASTNode>{
 
-    private int line(Token t) {
+    private int line(Token t){
         return t.getLine();
     }
 
-    private int col(Token t) {
+    private int col(Token t){
         return t.getCharPositionInLine() + 1;
     }
 
-    private Type parseType(String text) {
-        return switch (text) {
+    private Type parseType(String text){
+        return switch (text){
             case "num" -> Type.NUM;
             case "length" -> Type.LENGTH;
             case "angle" -> Type.ANGLE;
@@ -23,26 +23,26 @@ public class ASTBuilder extends TartaLangBaseVisitor<ASTNode> {
         };
     }
 
-    private NumLitNode parseNum(String raw, int line, int col) {
+    private NumLitNode parseNum(String raw, int line, int col){
         Unit unit = Unit.NONE;
         String numPart = raw;
 
-        if (raw.endsWith("turn")) {
+        if (raw.endsWith("turn")){
             unit = Unit.TURN;
             numPart = raw.substring(0, raw.length() - 4);
-        } else if (raw.endsWith("rem")) {
+        } else if (raw.endsWith("rem")){
             unit = Unit.REM;
             numPart = raw.substring(0, raw.length() - 3);
-        } else if (raw.endsWith("deg")) {
+        } else if (raw.endsWith("deg")){
             unit = Unit.DEG;
             numPart = raw.substring(0, raw.length() - 3);
-        } else if (raw.endsWith("rad")) {
+        } else if (raw.endsWith("rad")){
             unit = Unit.RAD;
             numPart = raw.substring(0, raw.length() - 3);
-        } else if (raw.endsWith("px")) {
+        } else if (raw.endsWith("px")){
             unit = Unit.PX;
             numPart = raw.substring(0, raw.length() - 2);
-        } else if (raw.endsWith("ch")) {
+        } else if (raw.endsWith("ch")){
             unit = Unit.CH;
             numPart = raw.substring(0, raw.length() - 2);
         }
@@ -51,10 +51,10 @@ public class ASTBuilder extends TartaLangBaseVisitor<ASTNode> {
         return new NumLitNode(value, unit, line, col);
     }
 
-    private List<ExprNode> buildArgs(TartaLangParser.ArgsContext ctx) {
+    private List<ExprNode> buildArgs(TartaLangParser.ArgsContext ctx){
         List<ExprNode> args = new ArrayList<>();
         if (ctx != null) {
-            for (TartaLangParser.ExprContext e : ctx.expr()) {
+            for (TartaLangParser.ExprContext e : ctx.expr()){
                 args.add((ExprNode) visit(e));
             }
         }
@@ -124,43 +124,10 @@ public class ASTBuilder extends TartaLangBaseVisitor<ASTNode> {
         return new VarDeclNode(type, name, init, line(start), col(start));
     }
 
-    // ---- Statement (stmt) ----
+    // ---- Istruzioni (StmtNode) ----
 
     @Override
-    public AssignNode visitAssignStmt(TartaLangParser.AssignStmtContext ctx){
-        var name = ctx.ID().getText();
-        var init = (ExprNode) visit(ctx.expr());
-        Token start = ctx.getStart();
-        return new AssignNode(name, init, line(start), col(start));
-    }
-
-    @Override
-    public CallStmtNode visitCallStmt(TartaLangParser.CallStmtContext ctx){
-        Token start = ctx.getStart();
-        var name = ctx.ID().getText();
-        var args = buildArgs(ctx.args());
-        return new CallStmtNode(name, args, line(start), col(start));
-    }
-
-    @Override
-    public IfNode visitIfStmt(TartaLangParser.IfStmtContext ctx){
-        var cond = (CondNode) visit(ctx.cond());
-        var thenBlock = (BlockNode) visit(ctx.block(0));
-        var elseBlock = (ctx.block().size() > 1) ? (BlockNode) visit(ctx.block(1)) : null;
-        Token start = ctx.getStart();
-        return new IfNode(cond, thenBlock, elseBlock, line(start), col(start));
-    }
-
-    @Override
-    public WhileNode visitWhileStmt(TartaLangParser.WhileStmtContext ctx){
-        var cond = (CondNode) visit(ctx.cond());
-        var block = (BlockNode) visit(ctx.block());
-        Token start = ctx.getStart();
-        return new WhileNode(cond, block, line(start), col(start));
-    }
-
-    @Override
-    public RepeatNode visitRepeatStmt(TartaLangParser.RepeatStmtContext ctx){
+    public StmtNode visitRepeatStmt(TartaLangParser.RepeatStmtContext ctx){
         var expr = (ExprNode) visit(ctx.expr());
         var block = (BlockNode) visit(ctx.block());
         Token start = ctx.getStart();
@@ -168,7 +135,7 @@ public class ASTBuilder extends TartaLangBaseVisitor<ASTNode> {
     }
 
     @Override
-    public MoveNode visitMoveStmt(TartaLangParser.MoveStmtContext ctx){
+    public StmtNode visitMoveStmt(TartaLangParser.MoveStmtContext ctx){
         var dir = ctx.getChild(1).getText(); // "forward" o "back"
         var expr = (ExprNode) visit(ctx.expr());
         Token start = ctx.getStart();
@@ -176,7 +143,7 @@ public class ASTBuilder extends TartaLangBaseVisitor<ASTNode> {
     }
 
     @Override
-    public TurnNode visitTurnStmt(TartaLangParser.TurnStmtContext ctx){
+    public StmtNode visitTurnStmt(TartaLangParser.TurnStmtContext ctx){
         var dir = ctx.getChild(1).getText(); // "right" o "left"
         var expr = (ExprNode) visit(ctx.expr());
         Token start = ctx.getStart();
@@ -184,7 +151,7 @@ public class ASTBuilder extends TartaLangBaseVisitor<ASTNode> {
     }
 
     @Override
-    public ColorNode visitColorStmt(TartaLangParser.ColorStmtContext ctx){
+    public StmtNode visitColorStmt(TartaLangParser.ColorStmtContext ctx){
         var raw = ctx.STRING().getText();
         var color = raw.substring(1, raw.length() - 1); // rimuove le virgolette
         Token start = ctx.getStart();
@@ -192,34 +159,34 @@ public class ASTBuilder extends TartaLangBaseVisitor<ASTNode> {
     }
 
     @Override
-    public PenNode visitPenStmt(TartaLangParser.PenStmtContext ctx){
+    public StmtNode visitPenStmt(TartaLangParser.PenStmtContext ctx){
         var down = ctx.getChild(0).getText().equals("pendown");
         Token start = ctx.getStart();
         return new PenNode(down, line(start), col(start));
     }
 
     @Override
-    public PenSizeNode visitPenSizeStmt(TartaLangParser.PenSizeStmtContext ctx){
+    public StmtNode visitPenSizeStmt(TartaLangParser.PenSizeStmtContext ctx){
         var expr = (ExprNode) visit(ctx.expr());
         Token start = ctx.getStart();
         return new PenSizeNode(expr, line(start), col(start));
     }
 
     @Override
-    public RootSizeNode visitRootSizeStmt(TartaLangParser.RootSizeStmtContext ctx){
+    public StmtNode visitRootSizeStmt(TartaLangParser.RootSizeStmtContext ctx){
         var expr = (ExprNode) visit(ctx.expr());
         Token start = ctx.getStart();
         return new RootSizeNode(expr, line(start), col(start));
     }
 
     @Override
-    public ReturnNode visitReturnStmt(TartaLangParser.ReturnStmtContext ctx){
+    public StmtNode visitReturnStmt(TartaLangParser.ReturnStmtContext ctx){
         var expr = (ctx.expr() != null) ? (ExprNode) visit(ctx.expr()) : null;
         Token start = ctx.getStart();
         return new ReturnNode(expr, line(start), col(start));
     }
 
-    // ---- Condizioni (cond) ----
+    // ---- Condizioni (CondNode) ----
 
     @Override
     public CondNode visitCond(TartaLangParser.CondContext ctx){
@@ -244,7 +211,7 @@ public class ASTBuilder extends TartaLangBaseVisitor<ASTNode> {
     }
 
     @Override
-    public NotNode visitNotExpr(TartaLangParser.NotExprContext ctx){
+    public CondNode visitNotExpr(TartaLangParser.NotExprContext ctx){
         var cond = (CondNode) visit(ctx.notCond());
         Token start = ctx.getStart();
         return new NotNode(cond, line(start), col(start));
@@ -256,7 +223,7 @@ public class ASTBuilder extends TartaLangBaseVisitor<ASTNode> {
     }
 
     @Override
-    public RelOpNode visitRelCond(TartaLangParser.RelCondContext ctx){
+    public CondNode visitRelCond(TartaLangParser.RelCondContext ctx){
         var left = (ExprNode) visit(ctx.expr(0));
         var right = (ExprNode) visit(ctx.expr(1));
         var relop = ctx.relop().getText();
@@ -264,7 +231,7 @@ public class ASTBuilder extends TartaLangBaseVisitor<ASTNode> {
         return new RelOpNode(relop, left, right, line(op), col(op));
     }
 
-    // ---- Espressioni (expr) ----
+    // ---- Espressioni (ExprNode) ----
 
     @Override
     public ExprNode visitExpr(TartaLangParser.ExprContext ctx){
@@ -291,7 +258,7 @@ public class ASTBuilder extends TartaLangBaseVisitor<ASTNode> {
     }
 
     @Override
-    public UnaryOpNode visitNegExpr(TartaLangParser.NegExprContext ctx){
+    public ExprNode visitNegExpr(TartaLangParser.NegExprContext ctx){
         var unary = (ExprNode) visit(ctx.unary());
         Token start = ctx.getStart();
         return new UnaryOpNode("-", unary, line(start), col(start));
@@ -303,21 +270,21 @@ public class ASTBuilder extends TartaLangBaseVisitor<ASTNode> {
     }
 
     @Override
-    public NumLitNode visitNumExpr(TartaLangParser.NumExprContext ctx){
+    public ExprNode visitNumExpr(TartaLangParser.NumExprContext ctx){
         var num = ctx.NUM().getText();
         Token start = ctx.getStart();
         return parseNum(num, line(start), col(start));
     }
 
     @Override
-    public IdExprNode visitIdExpr(TartaLangParser.IdExprContext ctx){
+    public ExprNode visitIdExpr(TartaLangParser.IdExprContext ctx){
         var id = ctx.ID().getText();
         Token start = ctx.getStart();
         return new IdExprNode(id, line(start), col(start));
     }
 
     @Override
-    public FunCallNode visitFunCallExpr(TartaLangParser.FunCallExprContext ctx){
+    public ExprNode visitFunCallExpr(TartaLangParser.FunCallExprContext ctx){
         var id = ctx.ID().getText();
         var args = buildArgs(ctx.args());
         Token start = ctx.getStart();
