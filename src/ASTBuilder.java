@@ -127,6 +127,39 @@ public class ASTBuilder extends TartaLangBaseVisitor<ASTNode>{
     // ---- Istruzioni (StmtNode) ----
 
     @Override
+    public StmtNode visitAssignStmt(TartaLangParser.AssignStmtContext ctx){
+        var name = ctx.ID().getText();
+        var expr = (ExprNode) visit(ctx.expr());
+        Token start = ctx.getStart();
+        return new AssignNode(name, expr, line(start), col(start));
+    }
+
+    @Override
+    public StmtNode visitCallStmt(TartaLangParser.CallStmtContext ctx){
+        var name = ctx.ID().getText();
+        var args = buildArgs(ctx.args());
+        Token start = ctx.getStart();
+        return new CallStmtNode(name, args, line(start), col(start));
+    }
+
+    @Override
+    public StmtNode visitIfStmt(TartaLangParser.IfStmtContext ctx){
+        var cond = (CondNode) visit(ctx.cond());
+        var thenBlock = (BlockNode) visit(ctx.block(0));
+        var elseBlock = (ctx.block().size() > 1) ? (BlockNode) visit(ctx.block(1)) : null;
+        Token start = ctx.getStart();
+        return new IfNode(cond, thenBlock, elseBlock, line(start), col(start));
+    }
+
+    @Override
+    public StmtNode visitWhileStmt(TartaLangParser.WhileStmtContext ctx){
+        var cond = (CondNode) visit(ctx.cond());
+        var body = (BlockNode) visit(ctx.block());
+        Token start = ctx.getStart();
+        return new WhileNode(cond, body, line(start), col(start));
+    }
+
+    @Override
     public StmtNode visitRepeatStmt(TartaLangParser.RepeatStmtContext ctx){
         var expr = (ExprNode) visit(ctx.expr());
         var block = (BlockNode) visit(ctx.block());
