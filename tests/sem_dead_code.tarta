@@ -1,0 +1,13 @@
+func f(num x): num {
+    return x;
+    move forward 10px;
+}
+func g(num x): num {
+    while (x > 0) {
+        return 1;
+        turn right 90deg;
+    }
+    return 0;
+}
+func main() {
+}

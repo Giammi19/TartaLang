@@ -1,0 +1,14 @@
+func saluta() {
+    move forward 10px;
+}
+func doppio(num a): num {
+    return a * 2;
+}
+func main() {
+    num k = saluta();
+    num m = doppio(1, 2);
+    num n = doppio(10px);
+    if (10 < 5px && 1 == 1) {
+        move forward 10px;
+    }
+}

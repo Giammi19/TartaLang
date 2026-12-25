@@ -1,0 +1,12 @@
+func f(num x): num {
+    if (x > 0) {
+        return 1;
+    }
+}
+func g(num x): num {
+    while (x > 0) {
+        return x;
+    }
+}
+func main() {
+}

@@ -1,0 +1,10 @@
+func main() {
+    num x = 10px;
+    y = 5;
+    num z = x + 2px;
+    move forward 10;
+    turn right 5px;
+    repeat 10px {
+        color "blu_inventato";
+    }
+}

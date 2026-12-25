@@ -1,0 +1,11 @@
+func a() {
+    return 5;
+}
+func b(): num {
+    return;
+}
+func c(): num {
+    return 10px;
+}
+func main() {
+}

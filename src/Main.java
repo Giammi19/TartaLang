@@ -59,5 +59,15 @@ public class Main {
         ASTBuilder builder = new ASTBuilder();
         ast.ProgramNode astRoot = (ast.ProgramNode) builder.visit(tree);
         System.out.println("AST costruito con successo: " + astRoot.getFunctions().size() + " funzione/i.");
+
+        var checker = new TypeChecker(inputFile);
+        checker.check(astRoot);
+        if (!checker.getErrors().isEmpty()){
+            for (var err : checker.getErrors()){
+                System.err.println(err);
+            }
+            System.exit(1);
+        }
+        System.out.println("Analisi semantica completata con successo.");
     }
 }
