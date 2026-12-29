@@ -1,10 +1,12 @@
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import org.antlr.v4.runtime.*;
 
 public class Main {
     public static void main(String[] args) {
         if (args.length < 1) {
-            System.err.println("uso: java -cp \"out:antlr-4-complete.jar\" Main <file.tarta>");
+            System.err.println("uso: java -cp \"out;antlr-4-complete.jar\" Main <file.tarta>");
             System.exit(1);
         }
 
@@ -62,12 +64,26 @@ public class Main {
 
         var checker = new TypeChecker(inputFile);
         checker.check(astRoot);
-        if (!checker.getErrors().isEmpty()){
-            for (var err : checker.getErrors()){
+        if (!checker.getErrors().isEmpty()) {
+            for (var err : checker.getErrors()) {
                 System.err.println(err);
             }
             System.exit(1);
         }
         System.out.println("Analisi semantica completata con successo.");
+
+        var generator = new LLVMGenerator();
+        var llvmCode = generator.generate(astRoot);
+        var outputFile = inputFile.endsWith(".tarta")
+                ? inputFile.substring(0, inputFile.length() - 6) + ".ll"
+                : inputFile + ".ll";
+
+        try {
+            Files.writeString(Path.of(outputFile), llvmCode);
+            System.out.println("Codice LLVM IR generato: " + outputFile);
+        } catch (IOException e) {
+            System.err.println("impossibile scrivere il file " + outputFile + ": " + e.getMessage());
+            System.exit(1);
+        }
     }
 }
