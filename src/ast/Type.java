@@ -1,6 +1,6 @@
 package ast;
 
-public enum Type {
+public enum Type{
     NUM,
     LENGTH,
     ANGLE,

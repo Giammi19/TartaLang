@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 public class SymbolTable{
-    public record FunSig(List<Type> paramTypes, Type returnType){} //contiene già costruttore e getter
+    public record FunSig(List<Type> paramTypes, Type returnType){}
 
     private final Map<String, FunSig> functions = new HashMap<>();
     private final Map<String, Type> locals = new HashMap<>();
@@ -18,7 +18,7 @@ public class SymbolTable{
     }
 
     public FunSig lookupFunction(String name){
-        return functions.get(name);//gli do il name che è String sinistra di map e restituisce quello a destra
+        return functions.get(name);
     }
 
     public void resetLocalScope(){

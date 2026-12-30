@@ -67,7 +67,7 @@ public class TypeChecker{
 
             for (var item : fn.getBody().getItems()){
                 if (item instanceof VarDeclNode decl){
-                    var initType = checkExpr(decl.getInit()); //prende quello di destra (guarda node se non ti ricordi)
+                    var initType = checkExpr(decl.getInit());
                     if (initType != Type.ERROR && initType != decl.getType()){ //controlla se è error o se non è compatibile con quello di sinistra dell uguale
                         error(decl.getLine(), decl.getCol(),
                                 "tipo non compatibile per '" + decl.getName() + "': atteso "
@@ -209,7 +209,7 @@ public class TypeChecker{
             result = checkBinOp(b);
         } else if (expr instanceof FunCallNode call){
             var sig = checkFunCall(call.getName(), call.getArgs(), call.getLine(), call.getCol());
-            if (sig != null) {
+            if (sig != null){
                 if (sig.returnType() == Type.VOID){
                     error(call.getLine(), call.getCol(),
                             "la funzione '" + call.getName() + "' non restituisce un valore");
